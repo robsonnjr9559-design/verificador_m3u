@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Verificador M3U</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tema Claro */
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --bg-light: #f8fafc;
+            --text-dark: #1e3a8a;
+            --border-color: #e2e8f0;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --result-bg: #f8fafc;
+            --hover-bg: #dbeafe;
+            --modal-bg: rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="dark"] {
+            /* Tema Escuro */
+            --primary-blue: #60a5fa;
+            --secondary-blue: #3b82f6;
+            --light-blue: #1e3a8a;
+            --bg-light: #0f172a;
+            --text-dark: #e2e8f0;
+            --border-color: #334155;
+            --white: #1e293b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --card-bg: #1e293b;
+            --input-bg: #334155;
+            --result-bg: #0f172a;
+            --hover-bg: #334155;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: #ffffff;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+            opacity: 0.9;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            padding: 10px 16px;
+            color: white;
+            cursor: pointer;
+            font-family: 'Lato', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px; /* Área mínima de toque */
+            min-width: 44px;
+        }
+
+        .theme-toggle:hover, .theme-toggle:active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.95);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+        }
+
+        .checker-panel {
+            display: block;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s ease;
+        }
+
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Lato', sans-serif;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+            background: var(--input-bg);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            min-height: 44px; /* Área mínima de toque */
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Lato', sans-serif;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 15px;
+            min-height: 44px; /* Área mínima de toque */
+            min-width: 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--secondary-blue);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #d97706;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Efeito de ripple para feedback tátil */
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .btn:active::after {
+            width: 100px;
+            height: 100px;
+        }
+
+        .progress-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: var(--hover-bg);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-blue);
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: clamp(0.85rem, 3vw, 1rem);
+        }
+
+        .results-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+        .result-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-header {
+            font-weight: 700;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-content {
+            font-family: 'Lato', monospace;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            white-space: pre-wrap;
+            background: var(--result-bg);
+            color: var(--text-dark);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--secondary-blue);
+            transition: all 0.3s ease;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            margin-top: 15px;
+            padding: 12px 20px;
+            background: var(--secondary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            font-family: 'Lato', sans-serif;
+            font-size: clamp(0.85rem, 3vw, 0.9rem);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 44px;
+            min-width: 100px;
+        }
+
+        .copy-btn:hover, .copy-btn:active {
+            background: var(--primary-blue);
+            transform: scale(0.95);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        /* Modal para cópia de texto */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: clamp(1.1rem, 4vw, 1.3rem);
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .close-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover, .close-btn:active {
+            background: #dc2626;
+            transform: scale(0.9);
+        }
+
+        .modal-text {
+            background: var(--result-bg);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Lato', monospace;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 2px solid var(--border-color);
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            user-select: all;
+            -webkit-user-select: all;
+            -moz-user-select: all;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .select-all-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Lato', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 44px;
+        }
+
+        .select-all-btn:hover, .select-all-btn:active {
+            background: #d97706;
+            transform: scale(0.95);
+        }
+
+        /* Toast para feedback */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            z-index: 1001;
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Scrollbar personalizada */
+        .results-container::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar,
+        .modal-text::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .results-container::-webkit-scrollbar-track,
+        .modal-content::-webkit-scrollbar-track,
+        .modal-text::-webkit-scrollbar-track {
+            background: var(--result-bg);
+            border-radius: 4px;
+        }
+
+        .results-container::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb,
+        .modal-text::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .results-container::-webkit-scrollbar-thumb:hover,
+        .modal-content::-webkit-scrollbar-thumb:hover,
+        .modal-text::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-blue);
+        }
+
+        /* Responsividade aprimorada */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+            
+            .theme-toggle {
+                position: static;
+                margin: 15px auto 0;
+                width: fit-content;
+            }
+            
+            .checker-panel {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                margin-right: 0;
+                width: 100%;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                width: 98%;
+                padding: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-control {
+                padding: 12px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+            }
+            
+            .modal-content {
+                margin: 5% auto;
+                padding: 15px;
+            }
+        }
+
+        /* Animações suaves */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .result-item {
+            animation: fadeIn 0.4s ease;
+        }
+
+        .modal-content {
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Melhorias visuais */
+        .form-control:hover {
+            border-color: var(--primary-blue);
+        }
+
+        /* Suporte para vibração em dispositivos móveis */
+        @media (hover: none) and (pointer: coarse) {
+            .btn:active,
+            .copy-btn:active {
+                background-color: var(--hover-bg);
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span class="theme-icon" id="themeIcon">🌙</span>
+                <span id="themeText">Escuro</span>
+            </button>
+            <h1>VERIFICADOR M3U</h1>
+            <p>Verifique seu link M3U e consulte as informações do servidor.</p>
+        </div>
+
+        <!-- Verificador M3U -->
+        <div id="checker-panel" class="checker-panel">
+            <div class="form-group">
+                <label for="linkLista">Digite a URL M3U:</label>
+                <input type="text" id="linkLista" class="form-control" placeholder="Digite a URL M3U" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+
+            <div class="button-group">
+                <button id="checkBtn" class="btn btn-primary">Verificar Link</button>
+                <button id="saveCheckerBtn" class="btn btn-success" disabled>Salvar Resultado em TXT</button>
+            </div>
+
+            <div id="checkerProgressContainer" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div id="checkerProgressBar" class="progress-fill"></div>
+                </div>
+                <div class="progress-text">Verificando...</div>
+            </div>
+
+            <div id="checkerResults" class="results-container"></div>
+        </div>
+    </div>
+
+    <!-- Modal para cópia de texto -->
+    <div id="copyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Copiar resultado</h3>
+                <button class="close-btn" onclick="closeCopyModal()">&times;</button>
+            </div>
+            <div id="modalText" class="modal-text"></div>
+            <div class="modal-buttons">
+                <button class="select-all-btn" onclick="selectAllText()">Selecionar Tudo</button>
+                <button class="btn btn-primary" onclick="copyToClipboardAdvanced()">Tentar Copiar</button>
+                <button class="btn btn-warning" onclick="shareContent()">Compartilhar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast para feedback -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Sistema de Temas
+        const THEME_KEY = 'verificador-m3u-theme';
+        
+        function initTheme() {
+            let savedTheme = 'light';
+            try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+            setTheme(savedTheme);
+        }
+        
+        function setTheme(theme) {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (theme === 'dark') {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Claro';
+            } else {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Escuro';
+            }
+            
+            try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+        }
+        
+        function toggleTheme() {
+            // Vibração para feedback tátil em dispositivos móveis
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            const currentTheme = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+        }
+
+        let checkerResultsData = [];
+
+        const elements = {
+
+            linkLista: document.getElementById('linkLista'),
+            checkBtn: document.getElementById('checkBtn'),
+            saveCheckerBtn: document.getElementById('saveCheckerBtn'),
+            checkerResults: document.getElementById('checkerResults'),
+            checkerProgressContainer: document.getElementById('checkerProgressContainer'),
+            checkerProgressBar: document.getElementById('checkerProgressBar'),
+            // Modal elements
+            copyModal: document.getElementById('copyModal'),
+            modalText: document.getElementById('modalText'),
+            toast: document.getElementById('toast')
+        };
+
+        // Utilitários
+        const utils = {
+            async fetchTimeout(resource, options = {}) {
+                const { timeout = 8000 } = options; // Timeout reduzido para mobile
+                const controller = new AbortController();
+                const id = setTimeout(() => controller.abort(), timeout);
+                try {
+                    const response = await fetch(resource, { ...options, signal: controller.signal });
+                    clearTimeout(id);
+                    return response;
+                } catch (e) {
+                    clearTimeout(id);
+                    throw e;
+                }
+            },
+
+            downloadFile(content, filename) {
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            },
+
+            // Função robusta para cópia que funciona em todos os dispositivos
+            async copyToClipboard(text) {
+                // Vibração para feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate([50, 50, 50]);
+                }
+
+                // Método 1: Clipboard API (mais moderno)
+                if (navigator.clipboard && window.isSecureContext) {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        this.showToast('Texto copiado com sucesso!', 'success');
+                        return true;
+                    } catch (err) {
+                        console.log('Clipboard API falhou, tentando método alternativo...');
+                    }
+                }
+
+                // Método 2: execCommand (fallback)
+                try {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-999999px';
+                    textArea.style.top = '-999999px';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    if (successful) {
+                        this.showToast('Texto copiado com sucesso!', 'success');
+                        return true;
+                    }
+                } catch (err) {
+                    console.log('execCommand falhou...');
+                }
+
+                // Método 3: Mostrar modal para seleção manual
+                this.showCopyModal(text);
+                return false;
+            },
+
+            showCopyModal(text) {
+                elements.modalText.textContent = text;
+                elements.copyModal.style.display = 'block';
+                this.showToast('Selecione o texto manualmente e copie', 'warning');
+            },
+
+            showToast(message, type = 'success') {
+                const toast = elements.toast;
+                toast.textContent = message;
+                toast.className = `toast ${type}`;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        };
+
+        // Funções do Modal
+        function closeCopyModal() {
+            elements.copyModal.style.display = 'none';
+        }
+
+        function selectAllText() {
+            const modalText = elements.modalText;
+            if (window.getSelection) {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(modalText);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                // Vibração para feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+                
+                utils.showToast('Texto selecionado! Use Ctrl+C para copiar', 'success');
+            }
+        }
+
+        function copyToClipboardAdvanced() {
+            const text = elements.modalText.textContent;
+            utils.copyToClipboard(text).then(success => {
+                if (success) {
+                    closeCopyModal();
+                }
+            });
+        }
+
+        function shareContent() {
+            const text = elements.modalText.textContent;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Verificador M3U - Resultado',
+                    text: text
+                }).then(() => {
+                    utils.showToast('Compartilhado com sucesso!', 'success');
+                    closeCopyModal();
+                }).catch(err => {
+                    console.log('Erro ao compartilhar:', err);
+                    utils.showToast('Erro ao compartilhar', 'error');
+                });
+            } else {
+                utils.showToast('Compartilhamento não suportado neste dispositivo', 'warning');
+            }
+        }
+
+        // Fechar modal clicando fora
+        window.onclick = function(event) {
+            if (event.target === elements.copyModal) {
+                closeCopyModal();
+            }
+        }
+
+        // Verificação M3U
+        async function verificarLinkM3U(url) {
+            try {
+                const urlObj = new URL(url);
+                const params = new URLSearchParams(urlObj.search);
+                const usuario = params.get("username");
+                const senha = params.get("password");
+
+                if (!usuario || !senha) {
+                    throw new Error("URL inválida - usuário e senha não encontrados");
+                }
+
+                if (!/^https?:$/.test(urlObj.protocol)) {
+                    throw new Error("Use uma URL HTTP ou HTTPS");
+                }
+                const host = urlObj.hostname;
+                const porta = urlObj.port || '';
+
+                const credenciais = new URLSearchParams({username: usuario, password: senha});
+                const linkConstruido = `${urlObj.origin}/player_api.php?${credenciais}`;
+
+                const linkLiveStreams = linkConstruido + "&action=get_live_streams";
+                const linkSeries = linkConstruido + "&action=get_series";
+                const linkVodStreams = linkConstruido + "&action=get_vod_streams";
+
+                const response = await utils.fetchTimeout(linkConstruido);
+                const data = await response.json();
+
+                const liveStreamsResponse = await utils.fetchTimeout(linkLiveStreams);
+                const liveStreamsData = await liveStreamsResponse.json();
+
+                const seriesResponse = await utils.fetchTimeout(linkSeries);
+                const seriesData = await seriesResponse.json();
+
+                const vodStreamsResponse = await utils.fetchTimeout(linkVodStreams);
+                const vodStreamsData = await vodStreamsResponse.json();
+
+                if (data.user_info && data.user_info.status === "Active") {
+                    const userInfo = data.user_info;
+
+                    const resultado = `====VERIFICAÇÃO DE LINK M3U====
+
+📂 Status: ${userInfo.status}
+📂 Usuário: ${usuario}
+📂 Senha: ${senha}
+📂 Data de criação: ${new Date(userInfo.created_at * 1000).toLocaleString()}
+📂 Data de expiração: ${new Date(userInfo.exp_date * 1000).toLocaleString()}
+📂 Conexões máximas: ${userInfo.max_connections}
+📂 Conexões ativas: ${userInfo.active_cons}
+📂 Host: ${host}
+📂 Porta: ${porta || (urlObj.protocol === 'https:' ? '443' : '80')}
+
+📊 ESTATÍSTICAS DO SERVIDOR:
+📺 Canais de TV: ${Array.isArray(liveStreamsData) ? liveStreamsData.length : 0}
+🎬 Filmes: ${Array.isArray(vodStreamsData) ? vodStreamsData.length : 0}
+📺 Séries: ${Array.isArray(seriesData) ? seriesData.length : 0}
+
+🔗 LINKS ÚTEIS:
+📱 M3U: ${url}
+📺 EPG: ${urlObj.origin}/xmltv.php?${credenciais}
+
+====================================`;
+
+                    return { sucesso: true, resultado };
+                } else {
+                    return { sucesso: false, resultado: "❌ Link M3U inválido ou expirado" };
+                }
+            } catch (error) {
+                return { sucesso: false, resultado: `❌ Erro ao verificar link: ${error.message}\nSe houver bloqueio de rede ou CORS, o status não pode ser confirmado.` };
+            }
+        }
+
+        function mostrarResultadoChecker(resultado) {
+            const div = document.createElement('div');
+            div.className = 'result-item';
+
+            const header = document.createElement('div');
+            header.className = 'result-header';
+            header.textContent = resultado.sucesso ? '✅ Verificação Concluída' : '❌ Erro na Verificação';
+
+            const content = document.createElement('pre');
+            content.className = 'result-content';
+            content.textContent = resultado.resultado;
+
+            const copyButton = document.createElement('button');
+            copyButton.className = 'copy-btn';
+            copyButton.textContent = 'Copiar';
+            copyButton.onclick = () => {
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+                utils.copyToClipboard(resultado.resultado);
+            };
+
+            div.appendChild(header);
+            div.appendChild(content);
+            div.appendChild(copyButton);
+            elements.checkerResults.innerHTML = '';
+            elements.checkerResults.appendChild(div);
+        }
+
+        elements.checkBtn.addEventListener('click', async function() {
+            const url = elements.linkLista.value.trim();
+            if (!url) {
+                utils.showToast('Por favor, digite uma URL M3U.', 'error');
+                return;
+            }
+            
+            // Vibração para início da verificação
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            elements.checkBtn.disabled = true;
+            elements.saveCheckerBtn.disabled = true;
+            elements.checkerProgressContainer.style.display = 'block';
+            elements.checkerProgressBar.style.width = '50%';
+            
+            try {
+                const resultado = await verificarLinkM3U(url);
+                checkerResultsData = [resultado];
+                mostrarResultadoChecker(resultado);
+                elements.saveCheckerBtn.disabled = false;
+                
+                // Vibração baseada no resultado
+                if (navigator.vibrate) {
+                    if (resultado.sucesso) {
+                        navigator.vibrate([100, 50, 100]);
+                    } else {
+                        navigator.vibrate([200, 100, 200]);
+                    }
+                }
+                
+                utils.showToast(resultado.sucesso ? 'Verificação concluída!' : 'Não foi possível confirmar o link', resultado.sucesso ? 'success' : 'error');
+            } catch (error) {
+                const resultado = { sucesso: false, resultado: `❌ Erro inesperado: ${error.message}` };
+                checkerResultsData = [resultado];
+                mostrarResultadoChecker(resultado);
+                utils.showToast('Erro ao verificar link', 'error');
+            } finally {
+                elements.checkBtn.disabled = false;
+                elements.checkerProgressBar.style.width = '100%';
+                setTimeout(() => {
+                    elements.checkerProgressContainer.style.display = 'none';
+                    elements.checkerProgressBar.style.width = '0%';
+                }, 1000);
+            }
+        });
+
+        elements.saveCheckerBtn.addEventListener('click', function() {
+            if (checkerResultsData.length === 0) return;
+            
+            // Vibração para download
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+            
+            const texto = checkerResultsData.map(r => r.resultado).join('\n\n');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            utils.downloadFile(texto, `verificacao_m3u_${timestamp}.txt`);
+            utils.showToast('Arquivo baixado com sucesso!', 'success');
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            
+            // Detectar se é dispositivo móvel e mostrar dica
+            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                setTimeout(() => {
+                    utils.showToast('Interface otimizada para dispositivos móveis!', 'success');
+                }, 1000);
+            }
+        });
+
+    </script>
+</body>
+</html>
+
